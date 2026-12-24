@@ -15,7 +15,8 @@
     <a href="#installation">Installation</a> •
     <a href="#adapting-it-to-your-city">Your City</a> •
     <a href="#configuration">Configuration</a> •
-    <a href="#over-the-air-updates">Updates</a>
+    <a href="#over-the-air-updates">Updates</a> •
+    <a href="#a-note-on-ai-usage">A note on AI usage</a>
   </p>
 </div>
 
@@ -111,3 +112,6 @@ This is a personal project, not affiliated with or endorsed by any transport ope
 
 ### Contributing
 Suggestions and pull requests are welcome. Please do not include API keys or compiled `.bin` files in pull requests.
+
+### A note on AI usage
+Parts of the firmware were drafted or debugged with AI assistance to move faster, then reviewed and tested on the actual board. The brainstorming, PCB design, and prototyping were all done without AI.
