@@ -1,18 +1,19 @@
 <div align="center">
   <h1>Tramvai Karta</h1>
   <p>
-    <strong>A live LED map of the Iași trams, on a custom PCB.</strong>
+    <strong>A live LED map of your city's public transport.</strong>
   </p>
   <p>
     <img src="https://img.shields.io/badge/ESP32--C3-SuperMini-E7352C?style=flat-square&logo=espressif&logoColor=white" alt="ESP32-C3">
     <img src="https://img.shields.io/badge/Arduino-C++-00979D?style=flat-square&logo=arduino&logoColor=white" alt="Arduino">
-    <img src="https://img.shields.io/badge/WS2812B-61_LEDs-8000FF?style=flat-square" alt="61 LEDs">
+    <img src="https://img.shields.io/badge/LEDs-WS2812B-8000FF?style=flat-square" alt="WS2812B LEDs">
     <img src="https://img.shields.io/badge/Data-Tranzy_OpenData-00ADEF?style=flat-square" alt="Tranzy OpenData">
   </p>
 
   <p>
     <a href="#-getting-started">Getting Started</a> •
     <a href="#installation">Installation</a> •
+    <a href="#adapting-it-to-your-city">Your City</a> •
     <a href="#configuration">Configuration</a> •
     <a href="#over-the-air-updates">Updates</a>
   </p>
@@ -22,13 +23,15 @@
 
 ---
 
-Each LED is a tram station. When a tram is near a station, its LED lights up in the color of the line.
+Each LED is a station. When a vehicle is near a station, its LED lights up in the color of the line.
+
+Build it on your own PCB, or with a WS2812B strip or string behind a printed map. It works with cities that publish live data through [Tranzy OpenData](https://tranzy.ai).
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- The map PCB (61 WS2812B-2020 LEDs)
-- An ESP32-C3 SuperMini soldered on it (LED data on GPIO4)
+- WS2812B-compatible LEDs, one per station, on any board or strip
+- An ESP32 board (tested on the ESP32-C3 SuperMini)
 - A USB-C cable and a 5 V USB charger
 - A 2.4 GHz Wi-Fi network
 - Your own [Tranzy OpenData](https://tranzy.ai) API key
@@ -41,18 +44,33 @@ Each LED is a tram station. When a tram is near a station, its LED lights up in 
    git clone https://github.com/codeeits/tramvai-karta.git
    cd tramvai-karta
    ```
-2. Open `pcb-transit/pcb-transit.ino` in Arduino IDE.
+2. [Adapt it to your city](#adapting-it-to-your-city), then open `pcb-transit/pcb-transit.ino` in Arduino IDE.
 3. If you forked the project, set `REPO_URL` in `pcb-transit/settings.h` to **your** repository. Otherwise your board takes its settings and firmware from this one.
-4. Select these options under **Tools**:
+4. Select these options under **Tools** (shown for the ESP32-C3; pick your own board if different):
    ```
    Board:            ESP32C3 Dev Module
    USB CDC On Boot:  Enabled
    Partition Scheme: Minimal SPIFFS (1.9MB APP with OTA)
    ```
 5. Upload over USB.
-6. On your phone, join the `TramMap-Setup` network, choose your Wi-Fi and enter your Tranzy key. The key is stored only on the board.
+6. On your phone, join the `TramvaiKarta-Setup` network, choose your Wi-Fi and enter your Tranzy key. The key is stored only on the board.
 
-After a blue trail and four green blinks, the trams appear.
+After successfully connecting, and after four green blinks, the vehicles appear.
+
+## Adapting it to your city
+The repository ships with **Iași trams** as the example.
+
+| What to change | Where |
+|---|---|
+| Number of LEDs, data pin, button pin | `NUM_LEDS`, `LED_PIN`, `BUTTON_PIN` in `pcb-transit/settings.h` |
+| City / transport operator | `AGENCY_ID` in `pcb-transit/settings.h` (the Tranzy agency ID) |
+| Stations: LED number, latitude, longitude | `STATIONS` in `pcb-transit/static.h` |
+| Lines, colors, station rules | `config-iasi.json`, with a copy in `pcb-transit/defaults.h` |
+| Vehicle type (trams by default) | the `vehicle_type` check in `pcb-transit.ino` |
+
+`STATIONS` must have exactly `NUM_LEDS` entries, numbered from 0, or the sketch will not compile. Up to 16 lines are supported.
+
+The current limit is set to 750 mA in `pcb-transit.ino`. Change it to suit your LEDs and power supply.
 
 ## Configuration
 Boards read `config-iasi.json` from this repository, so most changes need no re-flashing.
@@ -66,7 +84,7 @@ Boards read `config-iasi.json` from this repository, so most changes need no re-
 | `special` | Fleet number and colors of a special tram |
 | `fw` | Newest firmware version available |
 
-LED numbers and station coordinates are in `pcb-transit/static.h`.
+If you rename `config-iasi.json`, change the name in `pcb-transit/remote.h` too.
 
 ## Over-the-air updates
 1. Raise `FW_VERSION` in `settings.h`.
@@ -74,25 +92,22 @@ LED numbers and station coordinates are in `pcb-transit/static.h`.
 3. Rename the file ending in `.ino.bin` to `firmware.bin` and upload it to the top level of the repository.
 4. Set `"fw"` in `config-iasi.json` to the same number.
 
-The board turns purple while updating. Do not unplug it. Test on one board over USB first.
+The board turns purple while updating. **Do not unplug it from power!**. Test on one board over USB first.
 
 ## Quick status guide
 | What you see | Meaning |
 |---|---|
 | Blue trail | Connecting, or waiting for Wi-Fi setup |
-| First LED blinking red | Wi-Fi lost |
-| First LED blinking orange | No fresh data |
+| LED 0 blinking red | Wi-Fi lost |
+| LED 0 blinking orange | No fresh data |
 | Whole board purple | Updating |
 
-Holding **BOOT** for 3 seconds, while trams are shown, forgets the saved Wi-Fi.
-
-### Small hardware note
-The current board revision has exposed copper along the river artwork. Cover those spots with insulating tape or clear lacquer.
+Holding **BOOT** for 3 seconds, while vehicles are shown, forgets the saved Wi-Fi.
 
 ### One last thing
 If the board behaves strangely, open the Serial Monitor at 115200.
 
-This is a personal project, not affiliated with or endorsed by CTP Iași or Tranzy. It uses [FastLED](https://github.com/FastLED/FastLED), [ArduinoJson](https://arduinojson.org) and [WiFiManager](https://github.com/tzapu/WiFiManager).
+This is a personal project, not affiliated with or endorsed by any transport operator or Tranzy. It uses [FastLED](https://github.com/FastLED/FastLED), [ArduinoJson](https://arduinojson.org) and [WiFiManager](https://github.com/tzapu/WiFiManager).
 
 ### Contributing
 Suggestions and pull requests are welcome. Please do not include API keys or compiled `.bin` files in pull requests.
