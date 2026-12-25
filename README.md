@@ -28,6 +28,15 @@ Each LED is a station. When a vehicle is near a station, its LED lights up in th
 
 Build it on your own PCB, or with a WS2812B strip or string behind a printed map. It works with cities that publish live data through [Tranzy OpenData](https://tranzy.ai).
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/9cdfd531-b9c5-4276-978c-8b8290902aa9" alt="one" width="80%">
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/4514d7d1-a90e-4aae-b3c1-a34e91f0d71e" alt="top" width="48%">
+  <img src="https://github.com/user-attachments/assets/1d5f1467-1a68-4474-87e0-0158b3792fa6" alt="close-up" width="48%">
+</p>
+
 ## 🚀 Getting Started
 
 ### Prerequisites
