@@ -1,5 +1,5 @@
 {
-  "brightness": 5,
+  "brightness": 40,
   "pollSeconds": 30,
   "fw": 4,
   "special": { "label": "126", "colors": ["#FF0000", "#FFFFFF", "#00FF00"] },
