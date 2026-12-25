@@ -1,7 +1,7 @@
 {
   "brightness": 5,
   "pollSeconds": 30,
-  "fw": 4,
+  "fw": 5,
   "special": { "label": "126", "colors": ["#FF0000", "#FFFFFF", "#00FF00"] },
   "lines": [
     { "name": "1",  "id": 41,  "color": "#FF0080" },
