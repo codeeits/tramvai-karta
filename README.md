@@ -16,7 +16,7 @@
     <a href="#adapting-it-to-your-city">Your City</a> •
     <a href="#configuration">Configuration</a> •
     <a href="#over-the-air-updates">Updates</a> •
-    <a href="#a-note-on-ai-usage">A note on AI usage</a>
+    <a href="#license">License</a>
   </p>
 </div>
 
@@ -104,6 +104,12 @@ The board turns purple while updating. **Do not unplug it from power!**. Test on
 | Whole board purple | Updating |
 
 Holding **BOOT** for 3 seconds, while vehicles are shown, forgets the saved Wi-Fi.
+
+## License
+
+The firmware and software code in this repository are licensed under the **MIT License** (see the `LICENSE` file for details).
+
+All hardware designs, PCB schematics, Gerbers, BOMs, and physical layouts are **proprietary and not included in this repository** — All Rights Reserved.
 
 ### One last thing
 If the board behaves strangely, open the Serial Monitor at 115200.
