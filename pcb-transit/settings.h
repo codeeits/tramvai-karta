@@ -1,7 +1,7 @@
 #pragma once
 #define REPO_URL    "https://raw.githubusercontent.com/codeeits/tramvai-karta/main/" // do not modify!
 #define AGENCY_ID   "1"
-#define FW_VERSION  4        // firmware version
+#define FW_VERSION  5        // firmware version
 
 #define AP_NAME         "TramvaiKarta-Setup"       
 
