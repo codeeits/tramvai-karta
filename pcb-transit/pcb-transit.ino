@@ -32,13 +32,13 @@ void clearStations() {
 }
 
 // Closest station where this line stops, within MATCH_RADIUS_M, or -1
-int nearestStation(float lat, float lon, int line) {
+int nearestStation(float lat, float lon, int line, int dir = -1) {
   int best = -1;
   float bestDist = MATCH_RADIUS_M;
   const float mPerDegLat = 111320.0f;
   const float mPerDegLon = mPerDegLat * cosf(lat * DEG_TO_RAD);
   for (size_t i = 0; i < NUM_STATIONS; i++) {
-    if (line >= 0 && !stopsAt(STATIONS[i].ledIndex, line)) continue;
+    if (line >= 0 && !stopsAt(STATIONS[i].ledIndex, line, dir)) continue;
     float dy = (STATIONS[i].lat - lat) * mPerDegLat;
     float dx = (STATIONS[i].lon - lon) * mPerDegLon;
     float d = sqrtf(dx * dx + dy * dy);
@@ -124,6 +124,7 @@ bool pollVehicles() {
   f["vehicle_type"] = true;
   f["label"] = true;
   f["timestamp"] = true;
+  f["trip_id"] = true; // we colect the last digit to get the direction (0 - outbound, 1 - inbound)
 
   JsonDocument doc;
   PatientReader reader{http.getStream(), http, 0};
@@ -141,12 +142,16 @@ bool pollVehicles() {
   int shown = 0;
 
   clearStations();
+
   for (JsonObject v : doc.as<JsonArray>()) {
     if ((v["vehicle_type"] | -1) != 0) continue; // trams only
     if (!v["latitude"].is<float>() || !v["longitude"].is<float>()) continue;
 
     int line = lineFor(v["route_id"] | -1);
     const char *label = v["label"] | "";
+    const char *tripIdStr = v["trip_id"] | "";
+    int tripId = strlen(tripIdStr) > 0 ? atoi(tripIdStr) : -1;
+    int direction = tripId >= 0 ? tripId % 10 : -1; // last digit for direction
     int number = v["label"] | -1;
     bool special = cfg.special[0] && cfg.specialCount &&
                    (!strcmp(label, cfg.special) || number == atoi(cfg.special));
@@ -155,7 +160,7 @@ bool pollVehicles() {
     time_t seen = parseIso(v["timestamp"].as<const char *>());
     if (clockOk && seen && now - seen > MAX_AGE_S) continue;
 
-    int led = nearestStation(v["latitude"].as<float>(), v["longitude"].as<float>(), line);
+    int led = nearestStation(v["latitude"].as<float>(), v["longitude"].as<float>(), line, direction);
     if (led < 0) continue;
     if (special) {
       santaLed = led;
@@ -187,7 +192,7 @@ void render() {
   bool blinkOn = (millis() / 100) % 2;
   if (WiFi.status() != WL_CONNECTED) {
     leds[STATUS_LED] = blinkOn ? CRGB::Red : CRGB::Black;
-  } else if (millis() - lastGoodPoll > cfg.pollSeconds * 1000UL + 15000UL) {
+  } else if (!isNight() && millis() - lastGoodPoll > cfg.pollSeconds * 1000UL + 15000UL) {
     leds[STATUS_LED] = blinkOn ? CRGB::Orange : CRGB::Black;
   }
 
@@ -251,6 +256,15 @@ void checkResetButton() {
   }
 }
 
+bool isNight() {
+  time_t now = time(nullptr);
+  if (now <= 1700000000) return false; // NTP nesincronizat
+  struct tm t;
+  gmtime_r(&now, &t);
+  int utcMin = t.tm_hour * 60 + t.tm_min;
+  return utcMin >= (22 * 60 + 30) || utcMin < (2 * 60 + 30); // 22:30 - 02:30 UTC
+}
+
 void setup() {
   Serial.begin(115200);
   prefs.begin("tram");
@@ -282,7 +296,7 @@ void setup() {
 void loop() {
   checkResetButton();
   uint32_t ms = millis();
-  uint32_t pollMs = cfg.pollSeconds * 1000UL;
+  uint32_t pollMs = isNight() ? 600000UL : cfg.pollSeconds * 1000UL; // 10 min at night, otherwise configured
 
   if (WiFi.status() == WL_CONNECTED) {
     if (lastConfig == 0 || ms - lastConfig >= CONFIG_MS) {
@@ -297,7 +311,7 @@ void loop() {
       else Serial.println("Poll failed");
     }
   }
-  if (millis() - lastGoodPoll > max((uint32_t)150000, 3 * pollMs)) clearStations();
+  if (millis() - lastGoodPoll > max((uint32_t)150000, 3 * (cfg.pollSeconds * 1000UL))) clearStations();
   render();
   delay(20);
 }

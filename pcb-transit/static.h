@@ -39,8 +39,8 @@ const Station STATIONS[] = {
   {  1, 47.166699f, 27.544714f }, // Columnei
   {  2, 47.166727f, 27.550759f }, // Bicaz
   {  3, 47.166486f, 27.557345f }, // Zimbru
-  {  4, 47.163219f, 27.564559f }, // Minerva
-  {  5, 47.162180f, 27.566780f }, // Familial
+  {  4, 47.163219f, 27.564559f }, // Minerva (doar inbound - 1)
+  {  5, 47.162180f, 27.566780f }, // Familial (doar outbound - 0)
   {  6, 47.160457f, 27.573101f }, // Pasaj Alexandru cel Bun
   {  7, 47.166440f, 27.570350f }, // Gară
   {  8, 47.171256f, 27.560850f }, // Octav Bancilă
@@ -48,7 +48,7 @@ const Station STATIONS[] = {
   { 10, 47.173240f, 27.544944f }, // Sergent Grigore Ioan
   { 11, 47.172345f, 27.537600f }, // Canta
   { 12, 47.168180f, 27.568443f }, // Str. Bacinschi
-  { 13, 47.167865f, 27.573016f }, // Voința
+  { 13, 47.167865f, 27.573016f }, // Voința (doar inbound - 1)
   { 14, 47.165534f, 27.580773f }, // Piața Unirii
   { 15, 47.164123f, 27.585556f }, // Filarmonică
   { 16, 47.164123f, 27.590576f }, // Tg. Cucu
@@ -70,7 +70,7 @@ const Station STATIONS[] = {
   { 32, 47.152972f, 27.648507f }, // Rond vechi Dancu
   { 33, 47.152358f, 27.655514f }, // Blocuri Dancu
   { 34, 47.151770f, 27.659570f }, // Dancu
-  { 35, 47.152930f, 27.622081f }, // Blocuri Metalurgie
+  { 35, 47.152930f, 27.622081f }, // Blocuri Metalurgie (doar outbound - 0)
   { 36, 47.151082f, 27.621206f }, // Pod Metalurgie
   { 37, 47.147940f, 27.620232f }, // C.F.S. II
   { 38, 47.145763f, 27.619947f }, // Piața Ing. Virgil Săhleanu (spre Baza 3 dinspre Tătărași)
@@ -88,7 +88,7 @@ const Station STATIONS[] = {
   { 50, 47.149099f, 27.595219f }, // Țesătura
   { 51, 47.148266f, 27.600716f }, // Silk District (spre Țesătura)
   { 52, 47.146345f, 27.590127f }, // Piața Nicolina
-  { 53, 47.147514f, 27.581455f }, // Vamă
+  { 53, 47.147514f, 27.581455f }, // Vamă (doar outbound - 0)
   { 54, 47.149759f, 27.578161f }, // Gara Nicolina
   { 55, 47.156693f, 27.574382f }, // Podul de Piatră
   { 56, 47.142896f, 27.580478f }, // Pod Nicolina
