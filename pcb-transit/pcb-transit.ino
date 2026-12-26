@@ -26,7 +26,10 @@ String apiKey;
 uint32_t lastPoll = 0, lastGoodPoll = 0, lastConfig = 0;
 bool polledOnce = false;
 
-void clearStations() { memset(atStation, 0, sizeof(atStation)); }
+void clearStations() { 
+  memset(atStation, 0, sizeof(atStation)); 
+  santaLed = -1;
+}
 
 // Closest station where this line stops, within MATCH_RADIUS_M, or -1
 int nearestStation(float lat, float lon, int line) {
