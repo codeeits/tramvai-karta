@@ -150,8 +150,11 @@ bool pollVehicles() {
     int line = lineFor(v["route_id"] | -1);
     const char *label = v["label"] | "";
     const char *tripIdStr = v["trip_id"] | "";
-    int tripId = strlen(tripIdStr) > 0 ? atoi(tripIdStr) : -1;
-    int direction = tripId >= 0 ? tripId % 10 : -1; // last digit for direction
+
+    // Parse the trip_id to get the direction
+    const char *sep = strrchr(tripIdStr, '_'); // trip_id looks like "41_0"
+    int direction = sep ? atoi(sep + 1) : -1;   // 0 - outbound, 1 - inbound
+    
     int number = v["label"] | -1;
     bool special = cfg.special[0] && cfg.specialCount &&
                    (!strcmp(label, cfg.special) || number == atoi(cfg.special));

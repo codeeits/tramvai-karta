@@ -61,8 +61,11 @@ bool applyConfig(const char *json) {
     if (led < 0 || led >= NUM_LEDS) return false;
 
     // If the value is an integer 0 or 1, it means that only that direction is allowed for all lines at this station
-    if (p.value().is<int>()) {
-      int d = p.value().as<int>();
+    if (p.value().is<int>() || p.value().is<const char *>()) {
+      const char *s = p.value() | "";
+      int d = p.value().is<int>() ? p.value().as<int>() : 
+                                    !strcmp(s, "0") ? 0 : 
+                                                      !strcmp(s, "1") ? 1 : -1;
       if (d == 0 || d == 1) {
         c.allowedDir[led][d] = 0xFFFF;
         c.allowedDir[led][1 - d] = 0;
