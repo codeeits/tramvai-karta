@@ -19,6 +19,7 @@ CRGB leds[NUM_LEDS];
 uint16_t atStation[NUM_LEDS];   // one bit per line currently at that station
 
 #include "remote.h"
+#include "web.h" // testing!
 
 int santaLed = -1;
 static_assert(sizeof(STATIONS) / sizeof(STATIONS[0]) == NUM_LEDS, "static.h does not match NUM_LEDS");
@@ -190,7 +191,7 @@ void render() {
   for (int i = 0; i < NUM_LEDS; i++) {
     uint8_t here[MAX_LINES], n = 0;
     for (int l = 0; l < cfg.count; l++)
-      if (atStation[i] & (1 << l)) here[n++] = l;
+      if (atStation[i] & ~hiddenLines & (1 << l)) here[n++] = l;
     leds[i] = n ? CRGB(cfg.lines[here[tick % n]].color) : CRGB(CRGB::Black);
   }
 
@@ -206,7 +207,8 @@ void render() {
     leds[STATUS_LED] = blinkOn ? CRGB::Orange : CRGB::Black;
   }
 
-  FastLED.setBrightness(cfg.brightness);
+  if (!lightsOn) fill_solid(leds, NUM_LEDS, CRGB::Black);
+  FastLED.setBrightness(userBri ? userBri : cfg.brightness);
   FastLED.show();
 }
 
@@ -216,6 +218,10 @@ void connectWiFi() {
   WiFiManagerParameter keyField("tranzy", "Tranzy API key (leave empty to keep)", "", 64);
   WiFiManager wm;
   wm.addParameter(&keyField);
+  WiFi.mode(WIFI_STA);   // so the MAC address can be read
+  static String info = "<p>After setup, open <b>http://" + boardName() + ".local</b></p>";
+  static WiFiManagerParameter infoText(info.c_str());
+  wm.addParameter(&infoText);
   wm.setConfigPortalTimeout(180);
 
   // Lower Wi-Fi power, for both normal connection and the setup AP
@@ -310,10 +316,12 @@ void setup() {
   connectedBlink();
   WiFi.setAutoReconnect(true);
   configTime(0, 0, "pool.ntp.org", "time.google.com"); // UTC
+  webBegin();
 }
 
 void loop() {
   checkResetButton();
+  web.handleClient();
   uint32_t ms = millis();
   uint32_t pollMs = isNight() ? 600000UL : cfg.pollSeconds * 1000UL; // 10 min at night, otherwise configured
 
@@ -331,6 +339,7 @@ void loop() {
       else Serial.println("Poll failed");
     }
   }
+
   if (millis() - lastGoodPoll > max((uint32_t)150000, 3 * (cfg.pollSeconds * 1000UL))) clearStations();
   render();
   delay(20);
