@@ -9,6 +9,7 @@
 #include <ArduinoJson.h>
 #include <time.h>
 #include <math.h>
+#include <sys/time.h>
 #include "settings.h"
 #include "static.h"      // station coordinates
 #include "defaults.h"    // default config values
@@ -178,8 +179,14 @@ bool pollVehicles() {
   return true;
 }
 
+uint64_t clockMs() {
+  struct timeval tv;
+  gettimeofday(&tv, nullptr);
+  return (uint64_t)tv.tv_sec * 1000 + tv.tv_usec / 1000;
+}
+
 void render() {
-  uint32_t tick = millis() / BLINK_MS;
+  uint32_t tick = clockMs() / BLINK_MS;
   for (int i = 0; i < NUM_LEDS; i++) {
     uint8_t here[MAX_LINES], n = 0;
     for (int l = 0; l < cfg.count; l++)
@@ -188,11 +195,11 @@ void render() {
   }
 
   if (santaLed >= 0 && cfg.specialCount)
-    leds[santaLed] = CRGB(cfg.specialColors[(millis() / 250) % cfg.specialCount]);
+    leds[santaLed] = CRGB(cfg.specialColors[(clockMs() / 250) % cfg.specialCount]);
 
   // error handling: red = no Wi-Fi, orange = no fresh data
   const int STATUS_LED = 0;
-  bool blinkOn = (millis() / 100) % 2;
+  bool blinkOn = (clockMs() / 100) % 2;
   if (WiFi.status() != WL_CONNECTED) {
     leds[STATUS_LED] = blinkOn ? CRGB::Red : CRGB::Black;
   } else if (!isNight() && millis() - lastGoodPoll > cfg.pollSeconds * 1000UL + 15000UL) {
@@ -316,9 +323,10 @@ void loop() {
       refreshConfig();
       checkFirmware();
     }
-    if (!polledOnce || ms - lastPoll >= pollMs) {
+    uint32_t slot = time(nullptr) / (pollMs / 1000);
+    if (!polledOnce || slot != lastPoll) {
       polledOnce = true;
-      lastPoll = ms;
+      lastPoll = slot;
       if (pollVehicles()) lastGoodPoll = millis();
       else Serial.println("Poll failed");
     }
