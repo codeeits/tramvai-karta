@@ -210,6 +210,15 @@ void connectWiFi() {
   WiFiManager wm;
   wm.addParameter(&keyField);
   wm.setConfigPortalTimeout(180);
+
+  // Lower Wi-Fi power, for both normal connection and the setup AP
+  WiFi.onEvent([](WiFiEvent_t e, WiFiEventInfo_t i) {
+    WiFi.setTxPower(WIFI_POWER_8_5dBm);
+  }, ARDUINO_EVENT_WIFI_STA_START);
+  wm.setAPCallback([](WiFiManager *) {
+    WiFi.setTxPower(WIFI_POWER_8_5dBm);
+  });
+
   bool ok = apiKey.length() ? wm.autoConnect(AP_NAME)
                             : wm.startConfigPortal(AP_NAME);
   if (strlen(keyField.getValue())) {
