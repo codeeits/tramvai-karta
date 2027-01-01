@@ -37,6 +37,16 @@ Build it on your own PCB, or with a WS2812B strip or string behind a printed map
   <img src="https://github.com/user-attachments/assets/1d5f1467-1a68-4474-87e0-0158b3792fa6" alt="close-up" width="48%">
 </p>
 
+## For sale
+
+I'm selling my **remaining 4 boards**, set up for **Iași trams**.
+
+- **Price:** 300 RON (~56 EUR, ~59 USD, at the BNR rate of 31 December 2026)
+- **Includes:** The board with an ESP32-C3 SuperMini soldered to it.
+- **Contact:** mail@its-codee.com, Instagram: [@codeeits](https://instagram.com/codeeits)
+
+You'll need a 2.4 GHz Wi-Fi network, a 5 V USB charger, a USB-C cable and your own free [Tranzy](https://tranzy.ai) API key. Boards get their settings and firmware updates from this repository. To use a different one, change `REPO_URL` and re-upload the code over USB.
+
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -91,6 +101,7 @@ Boards read `config-iasi.json` from this repository, so most changes need no re-
 | `pollSeconds` | Time between data requests, 15 to 600 |
 | `lines` | Name, Tranzy route ID and color of each line |
 | `only` | Which lines stop at an LED, e.g. `"44": ["8"]` |
+| `onlyDir` | Direction that stops at an LED: `0` (outbound) or `1` (inbound), e.g. `"5": "0"`. Or list lines per direction: `"53": { "0": ["1", "5"], "1": ["7"] }` |
 | `special` | Fleet number and colors of a special tram |
 | `fw` | Newest firmware version available |
 
@@ -102,7 +113,7 @@ If you rename `config-iasi.json`, change the name in `pcb-transit/remote.h` too.
 3. Rename the file ending in `.ino.bin` to `firmware.bin` and upload it to the top level of the repository.
 4. Set `"fw"` in `config-iasi.json` to the same number.
 
-The board turns purple while updating. **Do not unplug it from power!**. Test on one board over USB first.
+The board turns purple while updating. **Do not unplug it from power!!**. Test on one board over USB first.
 
 ## Quick status guide
 | What you see | Meaning |
