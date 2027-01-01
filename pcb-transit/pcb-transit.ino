@@ -218,19 +218,28 @@ void connectWiFi() {
   WiFiManagerParameter keyField("tranzy", "Tranzy API key (leave empty to keep)", "", 64);
   WiFiManager wm;
   wm.addParameter(&keyField);
-  WiFi.mode(WIFI_STA);   // so the MAC address can be read
-  static String info = "<p>After setup, open <b>http://" + boardName() + ".local</b></p>";
-  static WiFiManagerParameter infoText(info.c_str());
-  wm.addParameter(&infoText);
-  wm.setConfigPortalTimeout(180);
 
-  // Lower Wi-Fi power, for both normal connection and the setup AP
   WiFi.onEvent([](WiFiEvent_t e, WiFiEventInfo_t i) {
     WiFi.setTxPower(WIFI_POWER_8_5dBm);
   }, ARDUINO_EVENT_WIFI_STA_START);
   wm.setAPCallback([](WiFiManager *) {
     WiFi.setTxPower(WIFI_POWER_8_5dBm);
   });
+
+  WiFi.mode(WIFI_STA);  
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
+  WiFi.setSleep(false);
+  WiFi.setAutoReconnect(false);
+
+  static String info = "<p>After setup, open <b>http://" + boardName() + ".local</b></p>";
+  static WiFiManagerParameter infoText(info.c_str());
+  wm.addParameter(&infoText);
+  wm.setConfigPortalTimeout(180);
+  wm.setConnectTimeout(15);
+  wm.setConnectRetries(3);
+
+  Serial.printf("[WIFI] Pre-connect TX enum=%d (8.5dBm=%d)\n",
+                (int)WiFi.getTxPower(), WiFi.getTxPower() == WIFI_POWER_8_5dBm);
 
   bool ok = apiKey.length() ? wm.autoConnect(AP_NAME)
                             : wm.startConfigPortal(AP_NAME);
@@ -240,6 +249,10 @@ void connectWiFi() {
     prefs.putString("key", apiKey);
   }
   if (!ok || !apiKey.length()) ESP.restart();
+
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
+  Serial.printf("[WIFI] Connected TX enum=%d (8.5dBm=%d) RSSI=%d\n",
+                (int)WiFi.getTxPower(), WiFi.getTxPower() == WIFI_POWER_8_5dBm, WiFi.RSSI());
 }
 
 volatile bool animating = false;
